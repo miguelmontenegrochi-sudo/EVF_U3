@@ -73,7 +73,7 @@ function Acceso({ alEntrar }) {
         email,
         password,
       })
-      alEntrar(datos)
+      alEntrar(datos, true)
     } catch (error) {
       setFeedback(error.message)
     } finally {

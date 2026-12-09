@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { HashRouter, NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import ModalBienvenida from './components/ModalBienvenida'
 import Acceso from './pages/Acceso'
 import MiMural from './pages/MiMural'
 import MisCompaneros from './pages/MisCompaneros'
@@ -27,6 +28,7 @@ function usuarioGuardado() {
 
 function App() {
   const [usuario, setUsuario] = useState(usuarioGuardado)
+  const [mostrarBienvenida, setMostrarBienvenida] = useState(false)
 
   // el canal de tiempo real vive mientras haya sesión: se abre al entrar
   // (o al recargar con sesión guardada) y se cierra al salir
@@ -36,16 +38,26 @@ function App() {
     return () => desconectarStream()
   }, [usuario])
 
-  function entrar(datos) {
+  function entrar(datos, cuentaNueva = false) {
     localStorage.setItem('token', datos.token)
     localStorage.setItem('user', JSON.stringify(datos.user))
     setUsuario(datos.user)
+
+    if (cuentaNueva) {
+      const claveBienvenida = `bienvenida-mural-cft:${datos.user.id ?? datos.user.email}`
+      if (!localStorage.getItem(claveBienvenida)) {
+        localStorage.setItem(claveBienvenida, 'true')
+        window.location.hash = '/'
+        setMostrarBienvenida(true)
+      }
+    }
   }
 
   function salir() {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     setUsuario(null)
+    setMostrarBienvenida(false)
   }
 
   // sin sesión no se puede ver nada de la app: solo la pantalla de acceso
@@ -185,6 +197,9 @@ function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
+        {mostrarBienvenida && (
+          <ModalBienvenida alCerrar={() => setMostrarBienvenida(false)} />
+        )}
       </div>
     </HashRouter>
   )

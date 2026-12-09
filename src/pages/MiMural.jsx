@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import ModalAyudaMiMural from '../components/ModalAyudaMiMural'
 import ModalConfirmar from '../components/ModalConfirmar'
 import {
   crearMuro,
@@ -370,6 +371,10 @@ function TarjetaMuro({
 
 function MiMural({ usuario, alExpirarSesion }) {
   const navegar = useNavigate()
+  const claveAyuda = `ayuda-mi-mural:${usuario.id ?? usuario.email}`
+  const [mostrarAyuda, setMostrarAyuda] = useState(
+    () => !localStorage.getItem(claveAyuda),
+  )
   const [vista, setVista] = useState('muros') // 'muros' | 'publicaciones'
   const [filtroMuros, setFiltroMuros] = useState('todos')
   const [murosActivos, setMurosActivos] = useState([])
@@ -399,6 +404,11 @@ function MiMural({ usuario, alExpirarSesion }) {
   const [muroCreado, setMuroCreado] = useState(null)
 
   const [copiado, setCopiado] = useState('')
+
+  function cerrarAyuda() {
+    localStorage.setItem(claveAyuda, 'true')
+    setMostrarAyuda(false)
+  }
 
   useEffect(() => {
     let activa = true
@@ -1114,6 +1124,9 @@ function MiMural({ usuario, alExpirarSesion }) {
           alCancelar={() => setConfirmacion(null)}
           alConfirmar={confirmarAccionMuro}
         />
+      )}
+      {mostrarAyuda && (
+        <ModalAyudaMiMural alCerrar={cerrarAyuda} />
       )}
     </div>
   )

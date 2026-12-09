@@ -718,7 +718,7 @@ function PanelTemas({
             </span>
             <span className="mt-0.5 block truncate text-xs text-neutral-500">
               {nombreAutor(item.author)} · {fechaRelativa(item.createdAt)}
-              {item.type === 'file' && item.fileSize != null
+              {item.type === 'file'
                 ? ` · ${tamanoLegible(item.fileSize)}`
                 : ''}
             </span>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import ModalAyudaMuralPrivado from '../components/ModalAyudaMuralPrivado'
 import ModalConfirmar from '../components/ModalConfirmar'
 import PanelTemas from '../components/PanelTemas'
 import {
@@ -52,6 +53,10 @@ async function copiarCodigo(codigo, alCambiarCopiado) {
 function Mural({ usuario, alExpirarSesion }) {
   const { id } = useParams()
   const navegar = useNavigate()
+  const claveAyudaPrivado = `ayuda-mural-privado:${usuario.id ?? usuario.email}:${id}`
+  const [ayudaCerradaPara, setAyudaCerradaPara] = useState(null)
+  const mostrarAyudaPrivado =
+    !localStorage.getItem(claveAyudaPrivado) && ayudaCerradaPara !== id
   const [muro, setMuro] = useState(null)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
@@ -99,6 +104,11 @@ function Mural({ usuario, alExpirarSesion }) {
   const miembros = muro?.members || []
   const soyDueno = idDe(muro?.owner) === usuario?.id
   const soyMiembro = miembros.some((m) => idDe(m) === usuario?.id)
+
+  function cerrarAyudaPrivado() {
+    localStorage.setItem(claveAyudaPrivado, 'true')
+    setAyudaCerradaPara(id)
+  }
 
   // ocultar/mostrar: solo el dueño. la api devuelve el wall completo
   // con hidden actualizado → se mergea al estado sin recargar
@@ -594,6 +604,9 @@ function Mural({ usuario, alExpirarSesion }) {
           alCancelar={() => setConfirmacion(null)}
           alConfirmar={confirmarAccionMuro}
         />
+      )}
+      {mostrarAyudaPrivado && !cargando && !error && muro && (
+        <ModalAyudaMuralPrivado alCerrar={cerrarAyudaPrivado} />
       )}
     </div>
   )

@@ -1,18 +1,28 @@
 // helpers de formato para el panel de temas
 
-// "128 KB", "3,4 MB" — null/undefined → cadena vacía
+// Convierte tamaños numéricos o texto numérico a unidades legibles.
 export function tamanoLegible(bytes) {
-  if (bytes == null || Number.isNaN(bytes)) return ''
-  if (bytes < 1024) return `${bytes} B`
-  const unidades = ['KB', 'MB', 'GB']
-  let valor = bytes / 1024
+  if (
+    bytes == null ||
+    (typeof bytes !== 'number' && typeof bytes !== 'string') ||
+    (typeof bytes === 'string' && bytes.trim() === '')
+  ) {
+    return '—'
+  }
+
+  const numero = Number(bytes)
+  if (!Number.isFinite(numero) || numero < 0) return '—'
+  if (numero === 0) return '0 B'
+
+  const unidades = ['B', 'KB', 'MB', 'GB']
+  let valor = numero
   let i = 0
   while (valor >= 1024 && i < unidades.length - 1) {
     valor /= 1024
     i++
   }
-  const redondeado = valor >= 100 ? Math.round(valor) : valor.toFixed(1)
-  return `${redondeado.replace('.', ',')} ${unidades[i]}`
+
+  return `${valor.toLocaleString('es-CL', { maximumFractionDigits: 1 })} ${unidades[i]}`
 }
 
 function mismaFecha(a, b) {
