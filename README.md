@@ -33,7 +33,7 @@ npm run preview   # previsualizar el build
 npm run deploy    # publicar en GitHub Pages
 ```
 
-Deploy: https://cayocft.github.io/mi-clase-react/
+Deploy: https://miguelmontenegrochi-sudo.github.io/EVF_U3/
 
 ## Stack
 
